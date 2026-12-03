@@ -1,0 +1,11 @@
+FROM alpine:latest
+
+RUN apk add --no-cache util-linux
+
+WORKDIR /app
+COPY entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
+
+VOLUME ["/shared"]
+
+ENTRYPOINT ["/app/entrypoint.sh"]
