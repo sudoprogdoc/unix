@@ -1,0 +1,33 @@
+x-mq: &mq
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_USER: app
+  RABBITMQ_PASS: app
+
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    environment:
+      RABBITMQ_DEFAULT_USER: app
+      RABBITMQ_DEFAULT_PASS: app
+    ports: ["15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  manager:
+    build: { context: ., target: manager }
+    environment: *mq
+    ports: ["8080:8080"]
+    init: true
+    restart: on-failure
+    depends_on: { rabbitmq: { condition: service_healthy } }
+
+  worker:
+    build: { context: ., target: worker }
+    environment: *mq
+    init: true
+    restart: on-failure
+    deploy: { replicas: 3 }
+    depends_on: { rabbitmq: { condition: service_healthy } }
