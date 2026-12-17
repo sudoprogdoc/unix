@@ -16,11 +16,11 @@
 struct job {
     unsigned long id, from, to, primes;
     int parts, done, nworkers;
-    char seen[MAX_PARTS];   /* защита от повторной доставки */
+    char seen[MAX_PARTS];  
     struct { char name[64]; int parts; } workers[MAX_WORKERS];
 };
 
-static struct job jobs[MAX_JOBS];   /* кольцевой буфер в памяти */
+static struct job jobs[MAX_JOBS];  
 static unsigned long next_id;
 
 static void handle_result(const char *body) {
@@ -110,7 +110,7 @@ static void show_job(int fd, unsigned long id) {
 }
 
 static void handle_http(int fd, amqp_connection_state_t c) {
-    struct timeval tv = {2, 0};     /* медленный клиент не повесит сервис */
+    struct timeval tv = {2, 0};    
     setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
     char req[2048] = {0};
     size_t len = 0;
@@ -127,7 +127,7 @@ static void handle_http(int fd, amqp_connection_state_t c) {
 
 int main(void) {
     signal(SIGPIPE, SIG_IGN);
-    next_id = (unsigned long)time(NULL);   /* старые результаты не совпадут с новыми id */
+    next_id = (unsigned long)time(NULL);  
 
     amqp_connection_state_t c = mq_connect();
     amqp_basic_consume(c, 1, amqp_cstring_bytes(RESULTS_QUEUE), amqp_empty_bytes,
@@ -141,7 +141,7 @@ int main(void) {
     puts("manager listening on :8080");
     fflush(stdout);
 
-    /* один поток: соединение librabbitmq не потокобезопасно */
+   
     for (;;) {
         struct pollfd p[2] = {{srv, POLLIN, 0}, {amqp_get_sockfd(c), POLLIN, 0}};
         poll(p, 2, 100);

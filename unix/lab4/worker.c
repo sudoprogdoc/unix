@@ -14,12 +14,12 @@ static int is_prime(unsigned long n) {
 int main(void) {
     setvbuf(stdout, NULL, _IOLBF, 0);
     char host[64] = "worker";
-    gethostname(host, sizeof host - 1);   /* в Docker это ID контейнера */
+    gethostname(host, sizeof host - 1);  
 
     amqp_connection_state_t c = mq_connect();
-    amqp_basic_qos(c, 1, 0, 1, 0);        /* не более 1 задачи на работника */
+    amqp_basic_qos(c, 1, 0, 1, 0);       
     amqp_basic_consume(c, 1, amqp_cstring_bytes(TASKS_QUEUE), amqp_empty_bytes,
-                       0, 0 /* ручной ack */, 0, amqp_empty_table);
+                       0, 0, 0, amqp_empty_table);
     if (amqp_get_rpc_reply(c).reply_type != AMQP_RESPONSE_NORMAL) die("consume");
     printf("worker %s ready\n", host);
 
@@ -42,7 +42,7 @@ int main(void) {
             mq_publish(c, RESULTS_QUEUE, out);
             printf("job %lu part %d [%lu..%lu] -> %lu\n", job, part, from, to, count);
         }
-        /* ack только после отправки результата: упавший работник не теряет задачу */
+       
         amqp_basic_ack(c, 1, e.delivery_tag, 0);
         amqp_destroy_envelope(&e);
     }
